@@ -1,0 +1,511 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄金海岸 · 闯关大比拼 + 学情诊断</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 700px;
+            width: 100%;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .header .avatar {
+            width: 55px;
+            height: 55px;
+            background: #00838f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+        .header h2 {
+            color: #00838f;
+            font-size: 22px;
+            margin: 0;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .progress-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .progress-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #e0e0e0;
+        }
+        .progress-dot.done {
+            background: #ffd600;
+        }
+        .progress-dot.wrong {
+            background: #ff5252;
+        }
+        .question-box {
+            background: #fff9c4;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .question-text {
+            font-size: 30px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .hint-text {
+            font-size: 13px;
+            color: #888;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .option-btn {
+            padding: 15px;
+            font-size: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .option-btn:hover {
+            border-color: #00838f;
+            background: #e0f7fa;
+        }
+        .option-btn.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+        .option-btn.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+        .option-btn:disabled {
+            pointer-events: none;
+        }
+        .feedback {
+            min-height: 24px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .feedback.success { color: #4caf50; }
+        .feedback.error { color: #f44336; }
+        .ai-box {
+            background: #e8eaf6;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .ai-box .ai-icon {
+            font-size: 22px;
+        }
+        .ai-box .ai-text {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #00838f;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+        .btn:hover { background: #006064; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00838f;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .report-box {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #00838f;
+            white-space: pre-wrap;
+            font-family: 'Microsoft YaHei', sans-serif;
+            font-size: 14px;
+            line-height: 1.9;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .copy-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 25px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .copy-btn:hover { background: #388e3c; }
+        .hidden { display: none; }
+        .restart-btn {
+            margin-top: 15px;
+            background: #ff8f00;
+        }
+        .restart-btn:hover { background: #ef6c00; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="avatar">🧜‍♀️</div>
+            <div>
+                <h2>黄金海岸 · 闯关大比拼</h2>
+                <div style="font-size:12px;color:#888;">店长小慧 · 采购算账考核</div>
+            </div>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress-bar" id="progressBar"></div>
+
+        <!-- 题目区 -->
+        <div class="question-box">
+            <div class="question-text" id="questionText">13 × 2 = ？</div>
+            <div class="hint-text">计算小技巧：拆成几十和几，分开相乘再相加</div>
+        </div>
+
+        <!-- 选项 -->
+        <div class="options" id="optionsContainer"></div>
+
+        <!-- 答题反馈 -->
+        <div class="feedback" id="feedback"></div>
+
+        <!-- AI小慧分析 -->
+        <div class="ai-box" id="aiBox">
+            <div class="ai-icon">🤖</div>
+            <div class="ai-text" id="aiText">店长小慧：选好答案后，我会帮你分析哦！</div>
+        </div>
+
+        <!-- 下一题按钮 -->
+        <button class="btn" id="nextBtn" onclick="nextQuestion()">下一题 ▶</button>
+
+        <!-- 完成后的统计 -->
+        <div class="stats hidden" id="resultStats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalQuestions">5</div>
+                <div class="stat-label">总题数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="correctCount">0</div>
+                <div class="stat-label">正确</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="wrongCount">0</div>
+                <div class="stat-label">需巩固</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="accuracy">0%</div>
+                <div class="stat-label">正确率</div>
+            </div>
+        </div>
+
+        <!-- 诊断报告区域（完成后显示） -->
+        <div class="report-box hidden" id="reportBox"></div>
+        <div class="hidden" id="reportActions" style="text-align:center;">
+            <button class="copy-btn" onclick="copyReport()">📋 一键复制报告</button>
+            <button class="btn restart-btn" onclick="restart()">🔄 重新闯关</button>
+        </div>
+    </div>
+
+    <script>
+        // 闯关大比拼题库（5道题）
+  const challengeQuestions = [
+            { q: "13 × 2 = ？", options: ["25", "26", "36", "16"], answer: 1, hint: "10×2=20，3×2=6，20+6=26" },
+            { q: "16 × 3 = ？", options: ["48", "38", "58", "42"], answer: 0, hint: "10×3=30，6×3=18，30+18=48" },
+            { q: "23 × 3 = ？", options: ["69", "66", "59", "72"], answer: 0, hint: "20×3=60，3×3=9，60+9=69" },
+            { q: "15 × 4 = ？", options: ["50", "54", "60", "64"], answer: 2, hint: "10×4=40，5×4=20，40+20=60" },
+            { q: "24 × 2 = ？", options: ["46", "42", "48", "28"], answer: 2, hint: "20×2=40，4×2=8，40+8=48" },
+        ];
+
+        let currentIndex = 0;
+        let totalCorrect = 0;
+        let totalWrong = 0;
+        let wrongList = [];
+        let answered = false;
+        let quizCompleted = false;
+        let currentDiagnosisReport = '';
+
+        // 初始化
+        function init() {
+            currentIndex = 0;
+            totalCorrect = 0;
+            totalWrong = 0;
+            wrongList = [];
+            answered = false;
+            quizCompleted = false;
+            currentDiagnosisReport = '';
+
+            document.getElementById('resultStats').classList.add('hidden');
+            document.getElementById('reportBox').classList.add('hidden');
+            document.getElementById('reportActions').classList.add('hidden');
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('aiText').textContent = '店长小慧：选好答案后，我会帮你分析哦！';
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('questionText').textContent = challengeQuestions[0].q;
+            document.getElementById('optionsContainer').innerHTML = '';
+            renderProgress();
+            loadQuestion();
+        }
+
+        // 渲染进度点
+        function renderProgress() {
+            const bar = document.getElementById('progressBar');
+            bar.innerHTML = '';
+            for (let i = 0; i < challengeQuestions.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i < currentIndex) {
+                    const wasWrong = wrongList.some(w => w.index === i);
+                    dot.classList.add(wasWrong ? 'wrong' : 'done');
+                }
+                bar.appendChild(dot);
+            }
+        }
+
+        // 加载题目
+        function loadQuestion() {
+            if (currentIndex >= challengeQuestions.length) {
+                finishQuiz();
+                return;
+            }
+            answered = false;
+            const question = challengeQuestions[currentIndex];
+            document.getElementById('questionText').textContent = question.q;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('aiText').textContent = '店长小慧：选好答案后，我会帮你分析哦！';
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 检查答案
+        function checkAnswer(selectedIndex, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const question = challengeQuestions[currentIndex];
+            const correctIndex = question.answer;
+            const allOptions = document.querySelectorAll('.option-btn');
+
+            allOptions.forEach(btn => btn.disabled = true);
+            allOptions[correctIndex].classList.add('correct');
+
+            if (selectedIndex === correctIndex) {
+                totalCorrect++;
+                btnElement.classList.add('correct');
+                document.getElementById('feedback').textContent = '✅ 完全正确！金币 +1';
+                document.getElementById('feedback').className = 'feedback success';
+                document.getElementById('aiText').textContent = `小慧AI：太棒了！${question.hint}，你的拆分法掌握得很好！`;
+            } else {
+                totalWrong++;
+                btnElement.classList.add('wrong');
+                wrongList.push({
+                    index: currentIndex,
+                    question: question.q,
+                    userAnswer: question.options[selectedIndex],
+                    correctAnswer: question.options[correctIndex],
+                    hint: question.hint
+                });
+                document.getElementById('feedback').textContent = `❌ 不对哦，正确答案是 ${question.options[correctIndex]}`;
+                document.getElementById('feedback').className = 'feedback error';
+                document.getElementById('aiText').textContent = `小慧AI：别灰心！${question.hint}，记住方法，下次一定能算对！`;
+            }
+
+            document.getElementById('nextBtn').classList.remove('hidden');
+            renderProgress();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        // 完成所有题目，生成诊断报告
+        function finishQuiz() {
+            quizCompleted = true;
+            document.getElementById('questionText').textContent = '🎉 闯关完成！';
+            document.getElementById('optionsContainer').innerHTML = '';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('aiText').textContent = '小慧AI：正在生成你的专属学情诊断报告……';
+
+            // 显示统计
+            document.getElementById('resultStats').classList.remove('hidden');
+            document.getElementById('totalQuestions').textContent = challengeQuestions.length;
+            document.getElementById('correctCount').textContent = totalCorrect;
+            document.getElementById('wrongCount').textContent = totalWrong;
+            const accuracy = Math.round((totalCorrect / challengeQuestions.length) * 100);
+            document.getElementById('accuracy').textContent = accuracy + '%';
+
+            // 生成诊断报告
+            generateDiagnosisReport(accuracy);
+        }
+
+        // 生成诊断报告
+        function generateDiagnosisReport(accuracy) {
+            let report = '';
+
+            report += '==================== 黄金海岸 · 学情诊断报告 ====================\n\n';
+            report += `【闯关概况】\n`;
+            report += `  总题数：${challengeQuestions.length} 题\n`;
+            report += `  正确：${totalCorrect} 题\n`;
+            report += `  错误：${totalWrong} 题\n`;
+            report += `  正确率：${accuracy}%\n`;
+            report += `  生成时间：${new Date().toLocaleString()}\n\n`;
+
+            if (wrongList.length === 0) {
+                report += `【错题分析】\n✅ 全部正确！你的两位数乘一位数口算非常扎实。\n\n`;
+            } else {
+                report += `【错题分析】\n`;
+                wrongList.forEach((w, i) => {
+                    report += `  ❌ 错题${i + 1}：${w.question}\n`;
+                    report += `     你的答案：${w.userAnswer}  →  正确答案：${w.correctAnswer}\n`;
+                    report += `     正确思路：${w.hint}\n\n`;
+                });
+
+                // 错因归类
+                const errorTypes = [];
+                wrongList.forEach(w => {
+                    if (w.question.includes('15×4') || w.question.includes('16×3') || w.question.includes('18×4')) {
+                        errorTypes.push('进位遗忘');
+                    } else if (w.question.includes('23×3') || w.question.includes('24×2')) {
+                        errorTypes.push('十位计算失误');
+                    } else {
+                        errorTypes.push('拆分或加法失误');
+                    }
+                });
+                const uniqueTypes = [...new Set(errorTypes)];
+                report += `  📌 AI归类错因：${uniqueTypes.join('、')}\n`;
+                report += `  📌 涉及题目数量：${wrongList.length} 题\n\n`;
+            }
+
+            report += `【教学建议】\n`;
+            if (accuracy >= 90) {
+                report += `✅ 掌握情况优秀，可进入多位数乘法学习。\n`;
+            } else if (accuracy >= 70) {
+                report += `⚠️ 进位乘法是薄弱点，建议用“小棒捆扎法”重新演示15×4、16×3等题的进位过程。\n`;
+            } else {
+                report += `🚨 基础需加强，建议：\n`;
+                report += `  1. 用点子图重新讲透拆分法算理；\n`;
+                report += `  2. 设计进位专项练习卡；\n`;
+                report += `  3. 一对一帮扶出错较多的学生。\n`;
+            }
+
+            report += '\n【AI课后推送】\n';
+            if (wrongList.length > 0) {
+                report += `  基于错题，AI已生成 ${wrongList.length} 道同类变式题，请相关同学课后巩固。\n`;
+            } else {
+                report += `  无错题，可挑战更高难度的多位数乘法练习。\n`;
+            }
+
+            report += '\n==================================================================\n';
+            report += '📌 数据来源：课堂闯关实时采集 | 小慧AI诊断引擎';
+
+            currentDiagnosisReport = report;
+
+            // 显示报告
+            const reportBox = document.getElementById('reportBox');
+            reportBox.textContent = report;
+            reportBox.classList.remove('hidden');
+            document.getElementById('reportActions').classList.remove('hidden');
+            document.getElementById('aiText').textContent = '小慧AI：诊断报告已生成，老师可以复制使用。';
+        }
+
+        // 复制报告
+        function copyReport() {
+            if (currentDiagnosisReport) {
+                navigator.clipboard.writeText(currentDiagnosisReport).then(() => {
+                    alert('✅ 报告已复制到剪贴板！可以粘贴到课件或文档中。');
+                });
+            }
+        }
+
+        // 重新开始
+        function restart() {
+            init();
+        }
+
+        // 页面加载启动
+        init();
+    </script>
+</body>
+</html>
